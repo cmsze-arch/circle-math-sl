@@ -1,0 +1,1540 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>割圓求面積 —— 融入愛國元素之智能雙語教學動畫</title>
+  <style>
+    :root {
+      --primary: #4f46e5;
+      --primary-dark: #3730a3;
+      --teacher-col: #10b981;
+      --sir-col: #f59e0b;
+      --bg-dark: #090d16;
+      --card-bg: #131b2e;
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+    }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'PingFang HK', 'Noto Sans TC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    body {
+      background: radial-gradient(circle at 50% 10%, #1e1b4b 0%, var(--bg-dark) 100%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .main-container {
+      position: relative; /* 確保首頁能絕對定位覆蓋 */
+      width: 100%;
+      max-width: 960px;
+      background: var(--card-bg);
+      border-radius: 24px;
+      overflow: hidden;
+      box-shadow: 0 25px 60px -15px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(255, 255, 255, 0.1);
+      display: flex;
+      flex-direction: column;
+    }
+    /* ================= 啟動首頁 (Welcome Screen) 樣式 ================= */
+    .welcome-screen {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: radial-gradient(circle at 50% 30%, #17153b 0%, #070a13 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      padding: 30px;
+      text-align: center;
+      transition: opacity 0.4s ease, visibility 0.4s ease;
+    }
+    .welcome-content {
+      max-width: 780px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 15px;
+    }
+    .welcome-title {
+      font-size: 2.5rem;
+      font-weight: 900;
+      background: linear-gradient(135deg, #fbbf24, #ef4444, #38bdf8);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      text-shadow: 0 4px 12px rgba(251, 191, 36, 0.2);
+      letter-spacing: 2px;
+    }
+    .welcome-subtitle {
+      font-size: 1.15rem;
+      color: #38bdf8;
+      font-weight: 700;
+      letter-spacing: 1px;
+    }
+    .character-preview {
+      display: flex;
+      gap: 16px;
+      margin: 4px 0;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .char-badge {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 12px;
+      padding: 10px 18px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-align: left;
+    }
+    .char-icon {
+      font-size: 1.6rem;
+    }
+    .char-badge strong {
+      display: block;
+      color: #f1f5f9;
+      font-size: 0.95rem;
+    }
+    .char-badge p {
+      color: #94a3b8;
+      font-size: 0.8rem;
+      margin-top: 2px;
+    }
+    .teams-warning-tip {
+      font-size: 0.8rem;
+      color: #fca5a5;
+      background: rgba(239, 68, 68, 0.15);
+      border: 1px solid rgba(239, 68, 68, 0.3);
+      padding: 6px 16px;
+      border-radius: 8px;
+      max-width: 600px;
+      line-height: 1.4;
+    }
+    .mode-select-title {
+      font-size: 0.95rem;
+      color: #e2e8f0;
+      font-weight: 600;
+      margin-top: 4px;
+    }
+    .mode-options {
+      display: flex;
+      gap: 14px;
+      width: 100%;
+      justify-content: center;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+    .mode-card {
+      flex: 1;
+      background: rgba(15, 23, 42, 0.6);
+      border: 2px solid rgba(255, 255, 255, 0.1);
+      border-radius: 16px;
+      padding: 14px;
+      cursor: pointer;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      max-width: 210px;
+      min-width: 160px;
+    }
+    .mode-card:hover {
+      border-color: rgba(99, 102, 241, 0.5);
+      background: rgba(99, 102, 241, 0.05);
+      transform: translateY(-3px);
+    }
+    .mode-card.active {
+      border-color: #6366f1;
+      background: rgba(99, 102, 241, 0.15);
+      box-shadow: 0 0 16px rgba(99, 102, 241, 0.3);
+    }
+    .mode-icon {
+      font-size: 1.8rem;
+      margin-bottom: 6px;
+    }
+    .mode-name {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: #f1f5f9;
+      margin-bottom: 4px;
+    }
+    .mode-desc {
+      font-size: 0.75rem;
+      color: #94a3b8;
+      line-height: 1.4;
+    }
+    .start-btn {
+      padding: 12px 38px;
+      font-size: 1.1rem;
+      font-weight: 800;
+      border-radius: 30px;
+      background: linear-gradient(135deg, #4f46e5, #6366f1);
+      color: #fff;
+      border: none;
+      cursor: pointer;
+      box-shadow: 0 8px 24px rgba(79, 70, 229, 0.4);
+      transition: all 0.3s;
+      margin-top: 5px;
+      letter-spacing: 1px;
+    }
+    .start-btn:hover {
+      background: linear-gradient(135deg, #4338ca, #4f46e5);
+      transform: scale(1.05) translateY(-2px);
+      box-shadow: 0 12px 28px rgba(79, 70, 229, 0.6);
+    }
+
+    /* ================= 頂部導航與工具 ================= */
+    .top-bar {
+      padding: 12px 24px;
+      background: rgba(15, 23, 42, 0.92);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .scene-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: #38bdf8;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .top-right-tools {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .lang-btn {
+      padding: 5px 14px;
+      border-radius: 20px;
+      background: rgba(56, 189, 248, 0.15);
+      border: 1px solid #38bdf8;
+      color: #38bdf8;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s;
+    }
+    .lang-btn:hover {
+      background: #38bdf8;
+      color: #0f172a;
+    }
+    .step-badges {
+      display: flex;
+      gap: 6px;
+    }
+    .step-dot {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.25s;
+    }
+    .step-dot.active {
+      background: var(--primary);
+      color: #fff;
+      transform: scale(1.12);
+      box-shadow: 0 0 12px rgba(99, 102, 241, 0.7);
+    }
+    /* 畫布舞台 (16:9) */
+    .stage-wrapper {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #020617;
+      overflow: hidden;
+    }
+    canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    .auto-progression-badge {
+      position: absolute;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(15, 23, 42, 0.88);
+      padding: 6px 18px;
+      border-radius: 30px;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      backdrop-filter: blur(10px);
+      z-index: 10;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #38bdf8;
+    }
+    .auto-progression-badge .sub-tag {
+      font-size: 0.76rem;
+      color: #94a3b8;
+    }
+    /* 雙導師與對白面板 */
+    .teachers-dialogue-wrapper {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 18px 24px;
+      background: linear-gradient(180deg, rgba(30, 41, 59, 0.85) 0%, rgba(15, 23, 42, 0.95) 100%);
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .teacher-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      width: 96px;
+      flex-shrink: 0;
+      opacity: 0.35;
+      transform: scale(0.9);
+      transition: all 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .teacher-card.active {
+      opacity: 1;
+      transform: scale(1.08);
+    }
+    .avatar-frame {
+      width: 76px;
+      height: 76px;
+      border-radius: 50%;
+      padding: 3px;
+      position: relative;
+      transition: all 0.3s;
+    }
+    .teacher-card.sir .avatar-frame {
+      background: linear-gradient(135deg, #f59e0b, #b45309);
+    }
+    .teacher-card.teacher .avatar-frame {
+      background: linear-gradient(135deg, #10b981, #047857);
+    }
+    .teacher-card.sir.active .avatar-frame {
+      box-shadow: 0 0 20px rgba(251, 191, 36, 0.65);
+    }
+    .teacher-card.teacher.active .avatar-frame {
+      box-shadow: 0 0 20px rgba(52, 211, 153, 0.65);
+    }
+    .avatar-svg {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      background: #0f172a;
+      overflow: hidden;
+      display: block;
+    }
+    .teacher-card.active.talking .mouth-shape {
+      animation: mouthTalk 0.25s infinite alternate ease-in-out;
+      transform-origin: center;
+    }
+    @keyframes mouthTalk {
+      0% { transform: scaleY(0.3); }
+      100% { transform: scaleY(1.5); }
+    }
+    .teacher-label {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: #94a3b8;
+    }
+    .teacher-card.active .teacher-label {
+      color: #fff;
+    }
+    /* 對白氣泡框 */
+    .dialogue-bubble {
+      flex: 1;
+      background: rgba(15, 23, 42, 0.75);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 16px;
+      padding: 14px 20px;
+      min-height: 110px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      position: relative;
+    }
+    .dialogue-speaker-tag {
+      font-size: 0.85rem;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .dialogue-text {
+      font-size: 1.05rem;
+      line-height: 1.55;
+      color: #f1f5f9;
+    }
+    .key-formula-pill {
+      display: inline-block;
+      margin-top: 8px;
+      padding: 3px 10px;
+      background: rgba(99, 102, 241, 0.2);
+      border: 1px solid rgba(99, 102, 241, 0.4);
+      color: #a5b4fc;
+      border-radius: 6px;
+      font-size: 0.88rem;
+      font-weight: 600;
+    }
+    .countdown-bar {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      height: 3px;
+      background: #38bdf8;
+      width: 0%;
+      border-radius: 0 0 16px 16px;
+      transition: width 0.05s linear;
+    }
+    /* 底部控制列 */
+    .controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 24px;
+      background: rgba(10, 15, 28, 0.98);
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .btn-group {
+      display: flex;
+      gap: 10px;
+    }
+    button {
+      padding: 9px 18px;
+      border: none;
+      border-radius: 9px;
+      background: rgba(255, 255, 255, 0.08);
+      color: #fff;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s;
+    }
+    button:hover:not(:disabled) {
+      background: rgba(255, 255, 255, 0.16);
+      transform: translateY(-1px);
+    }
+    button.primary {
+      background: var(--primary);
+    }
+    button.primary:hover:not(:disabled) {
+      background: var(--primary-dark);
+      box-shadow: 0 0 16px rgba(79, 70, 229, 0.45);
+    }
+    button.highlight-next {
+      background: #059669 !important;
+      box-shadow: 0 0 18px rgba(16, 185, 129, 0.7);
+      animation: pulseGreen 1.2s infinite alternate;
+    }
+    @keyframes pulseGreen {
+      0% { transform: scale(1); }
+      100% { transform: scale(1.05); }
+    }
+    button.mode-toggle {
+      background: rgba(99, 102, 241, 0.25);
+      border: 1px solid #6366f1;
+    }
+    button:disabled {
+      opacity: 0.3;
+      cursor: not-allowed;
+    }
+  </style>
+</head>
+<body>
+  <div class="main-container">
+
+    <!-- 🟢 啟動首頁 (Welcome/Start Overlay) -->
+    <div id="welcomeScreen" class="welcome-screen">
+      <div class="welcome-content">
+        <h1 class="welcome-title">割圓求面積</h1>
+        <h2 class="welcome-subtitle">中華歷史智慧解密 ‧ 智能防連跳教學動畫</h2>
+
+        <div class="character-preview">
+          <div class="char-badge">
+            <span class="char-icon">🏮</span>
+            <div>
+              <strong>魏晉 ‧ 劉徽</strong>
+              <p>「割之彌細，所失彌少」極限奠基人</p>
+            </div>
+          </div>
+          <div class="char-badge">
+            <span class="char-icon">📜</span>
+            <div>
+              <strong>南北朝 ‧ 祖沖之</strong>
+              <p>算籌極致分割 領先世界一千年</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- ⚠️ Teams / 安全相容提示語 -->
+        <div class="teams-warning-tip">
+          💡 <strong>Teams / 平台相容提示：</strong>若網頁置於 Teams 頻道或學校電子白板等安全受限環境中開啟，語音系統可能會被系統禁用。<strong>如無聲音，請直接選用「純文字模式」</strong>，即可享受流暢、完全防卡死的自主學習體驗！
+        </div>
+
+        <p class="mode-select-title">🎒 請學生選擇學習模式：</p>
+        <div class="mode-options">
+          <div class="mode-card" id="modeText" onclick="selectStartMode('text')">
+            <div class="mode-icon">📄</div>
+            <div class="mode-name">純文字模式</div>
+            <div class="mode-desc">靜音播放，專為安靜自學與 Teams 相容設計</div>
+          </div>
+          <div class="mode-card active" id="modeYue" onclick="selectStartMode('yue')">
+            <div class="mode-icon">🗣️</div>
+            <div class="mode-name">廣東話配音</div>
+            <div class="mode-desc">史老師 (男) 與 廖老師 (女) 粵語生動解說</div>
+          </div>
+          <div class="mode-card" id="modeZh" onclick="selectStartMode('zh')">
+            <div class="mode-icon">🗣️</div>
+            <div class="mode-name">普通話配音</div>
+            <div class="mode-desc">史老師 (男) 與 廖老師 (女) 國語標準解說</div>
+          </div>
+        </div>
+
+        <button class="start-btn" id="startLearnBtn" onclick="startLearning()">🚀 開始探索幾何奧秘 🚀</button>
+      </div>
+    </div>
+
+    <!-- 頂部資訊列 -->
+    <div class="top-bar">
+      <div class="scene-title" id="sceneTitle">
+        <span>🎬</span> 第 1 幕：引出謎團 —— 中華智慧解開圓之謎
+      </div>
+      <div class="top-right-tools">
+        <button class="lang-btn" id="langToggleBtn" onclick="toggleLanguage()">
+          🗣️ 語言：廣東話 (點擊換普通話)
+        </button>
+        <div class="step-badges">
+          <div class="step-dot active" onclick="jumpTo(0)">1</div>
+          <div class="step-dot" onclick="jumpTo(1)">2</div>
+          <div class="step-dot" onclick="jumpTo(2)">3</div>
+          <div class="step-dot" onclick="jumpTo(3)">4</div>
+          <div class="step-dot" onclick="jumpTo(4)">5</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 16:9 幾何動畫舞台 -->
+    <div class="stage-wrapper">
+      <div class="auto-progression-badge" id="autoProgressionBadge" style="display: none;">
+        <span id="progressionStepTitle">8 上 8 下 (16 等份) 演化中</span>
+        <span class="sub-tag" id="progressionSubTag">由圓變方・請專心觀察</span>
+      </div>
+      <canvas id="animCanvas" width="960" height="540"></canvas>
+    </div>
+
+    <!-- 老師頭像與語音對白氣泡 -->
+    <div class="teachers-dialogue-wrapper">
+      <div class="teacher-card sir active" id="cardSir">
+        <div class="avatar-frame">
+          <svg class="avatar-svg" viewBox="0 0 100 100">
+            <rect width="100" height="100" fill="#1e293b"/>
+            <path d="M 38 68 L 38 82 L 62 82 L 62 68 Z" fill="#fcd34d" opacity="0.8"/>
+            <path d="M 22 100 L 38 78 L 62 78 L 78 100 Z" fill="#e2e8f0"/>
+            <path d="M 46 78 L 50 92 L 54 78 Z" fill="#3b82f6"/>
+            <ellipse cx="50" cy="50" rx="26" ry="28" fill="#fed7aa"/>
+            <path d="M 24 45 C 24 22, 76 22, 76 45 C 76 30, 68 20, 50 20 C 32 20, 24 32, 24 45 Z" fill="#1e1b4b"/>
+            <circle cx="41" cy="48" r="3" fill="#0f172a"/>
+            <circle cx="59" cy="48" r="3" fill="#0f172a"/>
+            <rect x="33" y="42" width="16" height="12" rx="3" fill="none" stroke="#0f172a" stroke-width="2.5"/>
+            <rect x="51" y="42" width="16" height="12" rx="3" fill="none" stroke="#0f172a" stroke-width="2.5"/>
+            <line x1="49" y1="48" x2="51" y2="48" stroke="#0f172a" stroke-width="2.5"/>
+            <ellipse class="mouth-shape" id="sirMouth" cx="50" cy="65" rx="6" ry="3.5" fill="#e11d48"/>
+          </svg>
+        </div>
+        <span class="teacher-label" id="labelSir">史老師 (男聲)</span>
+      </div>
+
+      <div class="dialogue-bubble">
+        <div class="dialogue-speaker-tag">
+          <span id="speakerTag" style="color:#f59e0b;">史老師 (男聲) 發言</span>
+          <span id="speechStateTag" style="font-size:0.78rem; color:#94a3b8;">【準備就緒】</span>
+        </div>
+        <div class="dialogue-text" id="dialogueText">載入中...</div>
+        <div class="key-formula-pill" id="keyHighlight">📐 長方形面積 ＝ 長 × 闊</div>
+        <div class="countdown-bar" id="countdownBar"></div>
+      </div>
+
+      <div class="teacher-card teacher" id="cardTeacher">
+        <div class="avatar-frame">
+          <svg class="avatar-svg" viewBox="0 0 100 100">
+            <rect width="100" height="100" fill="#1e293b"/>
+            <path d="M 40 70 L 40 84 L 60 84 L 60 70 Z" fill="#fed7aa"/>
+            <path d="M 22 100 Q 50 78 78 100 Z" fill="#047857"/>
+            <path d="M 20 46 C 20 75, 80 75, 80 46 C 80 16, 20 16, 20 46 Z" fill="#312e81"/>
+            <ellipse cx="50" cy="51" rx="24" ry="26" fill="#fde68a"/>
+            <circle cx="36" cy="56" r="3.5" fill="#f43f5e" opacity="0.35"/>
+            <circle cx="64" cy="56" r="3.5" fill="#f43f5e" opacity="0.35"/>
+            <path d="M 26 40 Q 50 24 74 38 Q 65 28 50 28 Q 35 28 26 40 Z" fill="#1e1b4b"/>
+            <path d="M 38 48 Q 42 44 46 48" stroke="#0f172a" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+            <path d="M 54 48 Q 58 44 62 48" stroke="#0f172a" stroke-width="2.2" stroke-linecap="round" fill="none"/>
+            <ellipse class="mouth-shape" id="teacherMouth" cx="50" cy="64" rx="5" ry="3" fill="#be123c"/>
+          </svg>
+        </div>
+        <span class="teacher-label" id="labelTeacher">廖老師 (女聲)</span>
+      </div>
+    </div>
+
+    <!-- 底部功能控制列 -->
+    <div class="controls">
+      <div class="btn-group">
+        <button id="prevBtn" onclick="prevLine()">◀ 上一句</button>
+        <button class="primary" id="nextLineBtn" onclick="advanceNextManually()">下一句 ▶</button>
+      </div>
+      <button class="mode-toggle" id="modeBtn" onclick="togglePlayMode()">⚙️ 模式：手動換頁（讀完等您按）</button>
+      <button id="voiceToggleBtn" onclick="toggleVoice()">🔊 重播本句語音</button>
+      <button onclick="resetAnim()">🔄 重頭播放</button>
+    </div>
+  </div>
+
+  <script>
+    // ================= 🛡️ 關鍵修復 1: Canvas roundRect 安全補丁 =================
+    // 防止 Teams 內置瀏覽器版本過舊，不支援 ctx.roundRect() 而直接崩潰死機
+    if (typeof CanvasRenderingContext2D.prototype.roundRect !== 'function') {
+      CanvasRenderingContext2D.prototype.roundRect = function (x, y, w, h, r) {
+        if (typeof r === 'undefined') r = 0;
+        if (typeof r === 'number') {
+          r = { tl: r, tr: r, br: r, bl: r };
+        } else if (Array.isArray(r)) {
+          r = { 
+            tl: r[0] || 0, 
+            tr: r[1] || r[0] || 0, 
+            br: r[2] || r[0] || 0, 
+            bl: r[3] || r[1] || r[0] || 0 
+          };
+        }
+        this.beginPath();
+        this.moveTo(x + r.tl, y);
+        this.lineTo(x + w - r.tr, y);
+        this.quadraticCurveTo(x + w, y, x + w, y + r.tr);
+        this.lineTo(x + w, y + h - r.br);
+        this.quadraticCurveTo(x + w, y + h, x + w - r.br, y + h);
+        this.lineTo(x + r.bl, y + h);
+        this.quadraticCurveTo(x, y + h, x, y + h - r.bl);
+        this.lineTo(x, y + r.tl);
+        this.quadraticCurveTo(x, y, x + r.tl, y);
+        this.closePath();
+        return this;
+      };
+    }
+
+    const canvas = document.getElementById('animCanvas');
+    const ctx = canvas.getContext('2d');
+
+    // 中華歷史科技愛國元素課堂對話腳本
+    const scenesData = [
+      {
+        title_yue: "第 1 幕：引出謎團 —— 中華智慧解開圓之謎",
+        title_zh:  "第 1 幕：引出謎團 —— 中華智慧解開圓之謎",
+        highlight: "📐 長方形面積 ＝ 長 × 闊 ❓ 圓形邊界彎曲，中國先輩如何解決？",
+        lines: [
+          {
+            role: "sir",
+            speaker_yue: "史老師 (男聲)",
+            speaker_zh: "史老師 (男聲)",
+            text_yue: "各位小朋友，平時我哋計算長方形同正方形面積，好簡單就有長同闊。但大家睇吓呢個圓形，邊界彎彎曲曲、無角無稜，點解公式偏偏會係「半徑 × 半徑 × 圓周率 (π)」嘅呢？廖老師，古代科學家係點樣發現呢個奧秘嘅？",
+            text_zh: "各位小朋友，平時我們計算長方形、正方形面積，很簡單就有長和寬。但是大家看這個圓形，邊界彎彎曲曲、沒有稜角，為什麼公式偏偏會是「半徑 × 半徑 × 圓周率 (π)」呢？廖老師，古代科學家是怎麼發現這個奧秘的？"
+          },
+          {
+            role: "teacher",
+            speaker_yue: "廖老師 (女聲)",
+            speaker_zh: "廖老師 (女聲)",
+            text_yue: "史老師，呢個就要歸功於我哋中國古代偉大嘅數學家——劉徽同祖沖之喇！佢哋用獨創嘅「割圓術」，領先世界一千多年解決咗呢個難題。只要「割圓化方」，切開再拼合，就可以解開呢個千古之謎㗎喇！",
+            text_zh: "史老師，這就要歸功於我們中國古代偉大的數學家——劉徽和祖沖之了！他們用獨創的「割圓術」，領先世界一千多年解開了這個難題。只要「割圓化方」，切開後再拼合，就可以解開這個千古之謎了！"
+          }
+        ]
+      },
+      {
+        title_yue: "第 2 幕：劉徽初探 —— 割圓術與「以直代曲」",
+        title_zh:  "第 2 幕：劉徽初探 —— 割圓術與「以直代曲」",
+        highlight: "🍕 劉徽「以直代曲」：切成 8 等份，4上4下拼出平行四邊形雛形",
+        lines: [
+          {
+            role: "sir",
+            speaker_yue: "史老師 (男聲)",
+            speaker_zh: "史老師 (男聲)",
+            text_yue: "「割圓術」？聽落好深奧啵！係咪將個圓形好似切薄餅咁切開，然後拼埋一齊？",
+            text_zh: "「割圓術」？聽起來好深奧啊！是不是把圓形像切比薩一樣切開，然後拼在一起？"
+          },
+          {
+            role: "teacher",
+            speaker_yue: "廖老師 (女聲)",
+            speaker_zh: "廖老師 (女聲)",
+            text_yue: "無錯！魏晉時期嘅劉徽提出「以直代曲」思想。大家請睇慢動作：當我哋把圓形等分成 8 份，扇形慢慢展開、旋轉，4 塊向上、4 塊向下交錯咬合拼埋一齊……大家睇吓，雖然條邊仲係鋸齒狀，但係咪已經有少少似「平行四邊形」喇？",
+            text_zh: "沒錯！魏晉時期的劉徽提出「以直代曲」思想。大家請看慢動作：當我們把圓形等分成 8 份，扇形慢慢展開、旋轉，4 塊向上、4 塊向下交錯咬合拼在一起……大家看，雖然邊緣還是鋸齒狀，但是不是已經有點像「平行四邊形」了？"
+          }
+        ]
+      },
+      {
+        title_yue: "第 3 幕：極限思想 —— 割之彌細，與圓合體",
+        title_zh:  "第 3 幕：極限思想 —— 割之彌細，與圓合體",
+        highlight: "⚡ 極限之美：8上8下 ➜ 32上32下，波浪撫平，領先世界的極限思維",
+        lines: [
+          {
+            role: "teacher",
+            speaker_yue: "廖老師 (女聲)",
+            speaker_zh: "廖老師 (女聲)",
+            text_yue: "劉徽有一句流傳千古嘅數學名言：「割之彌細，所失彌少，割之又割，以至於不可割，則與圓周合體而無所失矣。」大家專心睇螢幕：先係 8上8下（16等份），再到 16上16下，最後到 32上32下（64等份）……留意個波浪邊緣，越切越細，最後完全撫平為標準長方形！呢個就係中國人比西方早千幾年提出嘅極限思想！",
+            text_zh: "劉徽有一句流傳千古的數學名言：「割之彌細，所失彌少，割之又割，以至於不可割，則與圓周合體而無所失矣。」大家專心看螢幕：首先是 8上8下（16等份），再到 16上16下，最後到 32上32下（64等份）……注意波浪邊緣，越分越細，最後完全撫平成為標準長方形！這就是中國人比西方早千幾年提出的極限思想！"
+          },
+          {
+            role: "sir",
+            speaker_yue: "史老師 (男聲)",
+            speaker_zh: "史老師 (男聲)",
+            text_yue: "哇！真係好神奇啊！32上32下展開之後，真係完全變成長方形。古代中國數學家居然喺 1700 年前就諗到極限嘅概念，實在係太令人自豪、太厲害喇！",
+            text_zh: "哇！真是太神奇了！32上32下展開之後，真的完全變成了長方形。古代中國數學家居然在 1700 年前就想到了極限的概念，實在是太令人自豪、太厲害了！"
+          }
+        ]
+      },
+      {
+        title_yue: "第 4 幕：極限超越 —— 祖沖之與領先世界的「祖率」",
+        title_zh:  "第 4 幕：極限超越 —— 祖沖之與領先世界的「祖率」",
+        highlight: "🧮 祖沖之極限挑戰：手工算籌計至 24576 邊形，創下「密率 355/113」世界紀錄",
+        lines: [
+          {
+            role: "teacher",
+            speaker_yue: "廖老師 (女聲)",
+            speaker_zh: "廖老師 (女聲)",
+            text_yue: "無錯！而南北朝時期嘅祖沖之，更將「割圓術」發揮到極致！喺完全無電腦嘅年代，他只用一根根木製嘅「算籌」進行成千上萬次繁複運算，把圓形分割到驚人嘅 24,576 邊形！最終計算出圓周率精確至小數點後七位，介乎 3.1415926 與 3.1415927 之間，並提出圓周率分數「密率 355/113」。呢個世界紀錄保持咗成整整一千多年，西方科學家稱之為「祖率」！",
+            text_zh: "沒錯！而南北朝時期的祖沖之，更將「割圓術」發揮到極致！在完全沒有電腦的年代，他只用一根根木製的「算籌」進行成千上萬次繁複運算，把圓形分割到驚人的 24,576 邊形！最終計算出圓周率精確至小數點後七位，介於 3.1415926 與 3.1415927 之間，並提出圓周率分數「密率 355/113」。這個世界紀錄保持了整整一千多年，西方科學家稱之為「祖率」！"
+          },
+          {
+            role: "sir",
+            speaker_yue: "史老師 (男聲)",
+            speaker_zh: "史老師 (男聲)",
+            text_yue: "24,576 邊形？！單靠手工擺放算籌？！呢種持之以恆、精益求精嘅科學精神，就係我哋中華民族強大嘅文化底蘊。咁有咗先輩辛勤計算出嚟嘅圓周率 (π)，長方形嘅「長」同「闊」又是點樣對應呢？",
+            text_zh: "24,576 邊形？！單靠手工擺放算籌？！這種持之以恆、精益求精的科學精神，就是我們中華民族強大的文化底蘊。那有了先輩辛勤計算出來的圓周率 (π)，長方形的「長」和「寬」又是怎麼對應呢？"
+          },
+          {
+            role: "teacher",
+            speaker_yue: "廖老師 (女聲)",
+            speaker_zh: "廖老師 (女聲)",
+            text_yue: "大家睇下個長方形：闊度，就係圓形嘅半徑；而長度，剛好等於半個圓周。因為圓周公式係 2 × 半徑 × π，所以半個圓周就是「半徑 × 圓周率 (π)」！",
+            text_zh: "大家看這個長方形：寬度，就是圓形的半徑；而長度，剛好等於半個圓周。因為圓周公式是 2 × 半徑 × π，所以半個圓周就是「半徑 × 圓周率 (π)」！"
+          }
+        ]
+      },
+      {
+        title_yue: "第 5 幕：大功告成 —— 承傳科學精神，公式揭秘！",
+        title_zh:  "第 5 幕：大功告成 —— 承傳科學精神，公式揭秘！",
+        highlight: "🎉 圓形面積 ＝ 長 × 寬 ＝ (半徑 × π) × 半徑 ＝ 半徑 × 半徑 × 圓周率 (π)",
+        lines: [
+          {
+            role: "teacher",
+            speaker_yue: "廖老師 (女聲)",
+            speaker_zh: "廖老師 (女聲)",
+            text_yue: "非常好！長方形面積係「長 × 闊」，我哋代入：長度係「半徑 × 圓周率 (π)」，闊度係「半徑」，長乘以闊，最後得出圓形面積公式就係：半徑 × 半徑 × 圓周率 (π)！",
+            text_zh: "非常好！長方形面積是「長 × 寬」，我們代入：長度是「半徑 × 圓周率 (π)」，寬度是「半徑」，長乘以寬，最後得出圓形面積公式就是：半徑 × 半徑 × 圓周率 (π)！"
+          },
+          {
+            role: "sir",
+            speaker_yue: "史老師 (男聲)",
+            speaker_zh: "史老師 (男聲)",
+            text_yue: "原來呢條幾何公式背後，蘊含住劉徽、祖沖之等先輩百折不撓嘅強大智慧！各位同學，希望大家學識呢條公式之餘，亦要繼承呢份偉大嘅科學探索精神，將來一齊為建設國家嘅科技繁榮貢獻力量！",
+            text_zh: "原來這條幾何公式背後，蘊含著徽、祖沖之等先輩百折不撓的強大智慧！各位同學，希望大家學會這條公式之餘，也要繼承這份偉大的科學探索精神，將來一起為建設國家的科技繁榮貢獻力量！"
+          }
+        ]
+      }
+    ];
+
+    let currentLang = 'yue';
+    let isMuted = false;              // 🔴 控制是否為純文字(靜音)模式
+    let selectedStartMode = 'yue';    // 首頁當前選中的模式: 'text', 'yue', 'zh'
+    let currentScene = 0;
+    let currentLineIndex = 0;
+    let isAutoMode = false;
+    let particles = [];
+
+    // 🔒 350ms 防快速重複點擊與連跳安全鎖
+    let isTransitioning = false;
+    // 🏷️ 每句獨立 Speech ID（徹底解決語音中斷/假觸發 BUG）
+    let currentSpeechId = 0;
+
+    // 第 3 幕全自動極限演化進度
+    const autoStages = [
+      { N: 16, title_yue: "8 上 8 下（共 16 等份）", title_zh: "8 上 8 下（共 16 等份）", sub_yue: "初次細分：齒狀波浪明顯縮小", sub_zh: "初次細分：齒狀波浪明顯縮小" },
+      { N: 32, title_yue: "16 上 16 下（共 32 等份）", title_zh: "16 上 16 下（共 32 等份）", sub_yue: "二次細分：上下兩邊漸漸變平", sub_zh: "二次細分：上下兩邊漸漸變平" },
+      { N: 64, title_yue: "32 上 32 下（共 64 等份）", title_zh: "32 上 32 下（共 64 等份）", sub_yue: "極限細分：完全撫平為標準長方形！", sub_zh: "極限細分：完全撫平為標準長方形！" }
+    ];
+    let autoStageIndex = 0;
+    let autoPhase = 'CIRCLE';
+    let phaseTimer = 0;
+    let autoSectorsN = 16;
+    let autoProgress = 0.0;
+    const DURATION_CIRCLE = 1200;
+    const DURATION_UNFOLD = 3200;
+    const DURATION_HOLD   = 4000;
+
+    window.activeUtterance = null;
+    let keepAliveTimer = null;
+    let countdownTimer = null;
+
+    // ================= 🛡️ 關鍵修復 2: 預防 Teams 沙盒阻擋 window.speechSynthesis =================
+    let synth = null;
+    try {
+      synth = window.speechSynthesis;
+    } catch (e) {
+      console.warn("Teams/Iframe security policies blocked direct access to window.speechSynthesis API.");
+    }
+
+    let hkMaleVoice = null, hkFemaleVoice = null;
+    let zhMaleVoice = null, zhFemaleVoice = null;
+
+    // ================= 聲音初始化 =================
+    function initVoices() {
+      if (!synth) return;
+      try {
+        const voices = synth.getVoices();
+        const hkVoices = voices.filter(v => v.lang.includes('HK') || v.lang.includes('yue'));
+        if (hkVoices.length > 0) {
+          hkMaleVoice = hkVoices.find(v => v.name.toLowerCase().includes('male') || v.name.toLowerCase().includes('danny')) || hkVoices[0];
+          hkFemaleVoice = hkVoices.find(v => v.name.toLowerCase().includes('female') || v.name.toLowerCase().includes('hiumaan') || v.name.toLowerCase().includes('sinji')) || hkVoices[hkVoices.length - 1];
+        }
+        const zhVoices = voices.filter(v => v.lang.includes('CN') || v.lang.includes('TW') || v.lang.includes('cmn'));
+        if (zhVoices.length > 0) {
+          zhMaleVoice = zhVoices.find(v => v.name.toLowerCase().includes('male') || v.name.toLowerCase().includes('kangkang') || v.name.toLowerCase().includes('yunxi')) || zhVoices[0];
+          zhFemaleVoice = zhVoices.find(v => v.name.toLowerCase().includes('female') || v.name.toLowerCase().includes('xiaoxiao') || v.name.toLowerCase().includes('yaoyao') || v.name.toLowerCase().includes('tingting')) || zhVoices[zhVoices.length - 1];
+        }
+      } catch (err) {
+        console.warn("Failed to query system voices (likely blocked inside sandboxed frame).");
+      }
+    }
+    if (synth && synth.onvoiceschanged !== undefined) {
+      synth.onvoiceschanged = initVoices;
+    }
+    initVoices();
+
+    // 煙花粒子初始化
+    for(let i=0; i<60; i++) {
+      particles.push({
+        x: Math.random() * 960,
+        y: Math.random() * 540,
+        r: Math.random() * 6 + 3,
+        color: ['#fbbf24', '#f43f5e', '#38bdf8', '#4ade80', '#c084fc'][Math.floor(Math.random()*5)],
+        vy: Math.random() * 2 + 1,
+        vx: (Math.random() - 0.5) * 1.5
+      });
+    }
+
+    // ================= 互動首頁事件邏輯 =================
+    function selectStartMode(mode) {
+      selectedStartMode = mode;
+      document.querySelectorAll('.welcome-screen .mode-card').forEach(card => {
+        card.classList.remove('active');
+      });
+      if (mode === 'text') {
+        document.getElementById('modeText').classList.add('active');
+      } else if (mode === 'yue') {
+        document.getElementById('modeYue').classList.add('active');
+      } else if (mode === 'zh') {
+        document.getElementById('modeZh').classList.add('active');
+      }
+    }
+
+    function startLearning() {
+      if (selectedStartMode === 'text') {
+        isMuted = true;
+        currentLang = 'yue'; // 默認顯示繁體/廣東話文本
+      } else if (selectedStartMode === 'yue') {
+        isMuted = false;
+        currentLang = 'yue';
+      } else if (selectedStartMode === 'zh') {
+        isMuted = false;
+        currentLang = 'zh';
+      }
+
+      updateLangBtnUI();
+
+      // 以漸變隱藏首頁
+      const welcome = document.getElementById('welcomeScreen');
+      welcome.style.opacity = '0';
+      welcome.style.pointerEvents = 'none';
+      setTimeout(() => {
+        welcome.style.display = 'none';
+        // 進入第一句
+        playCurrentLine();
+      }, 400);
+    }
+
+    // 更新頂部按鈕狀態文字
+    function updateLangBtnUI() {
+      const btn = document.getElementById('langToggleBtn');
+      if (isMuted) {
+        btn.textContent = "🔇 模式：純文字 (點擊換廣東話)";
+      } else if (currentLang === 'yue') {
+        btn.textContent = "🗣️ 語言：廣東話 (點擊換普通話)";
+      } else {
+        btn.textContent = "🗣️ 語言：普通話 (點擊換純文字)";
+      }
+    }
+
+    // ================= 播放控制邏輯 =================
+    function startKeepAlive() {
+      stopKeepAlive();
+      keepAliveTimer = setInterval(() => {
+        if (synth && synth.speaking) {
+          synth.pause();
+          synth.resume();
+        }
+      }, 7000);
+    }
+
+    function stopKeepAlive() {
+      if (keepAliveTimer) clearInterval(keepAliveTimer);
+      keepAliveTimer = null;
+    }
+
+    function cleanForTTS(str, lang) {
+      if (lang === 'yue') {
+        return str
+          .replace(/×/g, ' 乘 ')
+          .replace(/＝/g, ' 等於 ')
+          .replace(/π/g, ' 派 ')
+          .replace(/[「」『』]/g, '')
+          .replace(/[（(]/g, '，')
+          .replace(/[）)]/g, '，');
+      } else {
+        return str
+          .replace(/×/g, ' 乘以 ')
+          .replace(/＝/g, ' 等于 ')
+          .replace(/π/g, ' 派 ')
+          .replace(/[「」『』]/g, '')
+          .replace(/[（(]/g, '，')
+          .replace(/[）)]/g, '，');
+      }
+    }
+
+    // 切換語言/模式循環：純文字 -> 廣東話語音 -> 普通話語音 -> 純文字
+    function toggleLanguage() {
+      if (isMuted) {
+        isMuted = false;
+        currentLang = 'yue';
+      } else if (currentLang === 'yue') {
+        isMuted = false;
+        currentLang = 'zh';
+      } else {
+        isMuted = true;
+        currentLang = 'yue';
+      }
+      updateLangBtnUI();
+      playCurrentLine();
+    }
+
+    // 核心對白播放邏輯
+    function playCurrentLine() {
+      clearCountdown();
+      stopKeepAlive();
+
+      // 先解綁舊語音事件
+      if (window.activeUtterance) {
+        window.activeUtterance.onend = null;
+        window.activeUtterance.onerror = null;
+        window.activeUtterance.onstart = null;
+      }
+      if (synth) {
+        try {
+          synth.cancel();
+        } catch(e) {}
+      }
+
+      // 發放本句唯一的 Speech ID
+      const thisSpeechId = ++currentSpeechId;
+      const sc = scenesData[currentScene];
+      const curLine = sc.lines[currentLineIndex];
+      const titleText = (currentLang === 'yue') ? sc.title_yue : sc.title_zh;
+      const lineText = (currentLang === 'yue') ? curLine.text_yue : curLine.text_zh;
+      const speakerName = (currentLang === 'yue') ? curLine.speaker_yue : curLine.speaker_zh;
+
+      // 更新畫面 UI
+      document.getElementById('sceneTitle').innerHTML = `<span>🎬</span> ${titleText}`;
+      document.getElementById('dialogueText').textContent = lineText;
+      document.getElementById('keyHighlight').textContent = sc.highlight;
+
+      const sirCard = document.getElementById('cardSir');
+      const teacherCard = document.getElementById('cardTeacher');
+      const speakerTag = document.getElementById('speakerTag');
+      const stateTag = document.getElementById('speechStateTag');
+      const nextBtn = document.getElementById('nextLineBtn');
+
+      nextBtn.classList.remove('highlight-next');
+      nextBtn.textContent = isLastLine() ? "🎉 教學完畢" : "下一句 ▶";
+
+      sirCard.classList.remove('talking');
+      teacherCard.classList.remove('talking');
+
+      let chosenVoice = null;
+      let pitchVal = 1.0;
+
+      // 設定說話人頭像高亮
+      if (curLine.role === 'sir') {
+        sirCard.classList.add('active');
+        teacherCard.classList.remove('active');
+        speakerTag.textContent = `${speakerName} 發言`;
+        speakerTag.style.color = "#f59e0b";
+        if (currentLang === 'yue') {
+          chosenVoice = hkMaleVoice;
+          pitchVal = (hkMaleVoice === hkFemaleVoice) ? 0.82 : 1.0;
+        } else {
+          chosenVoice = zhMaleVoice;
+          pitchVal = (zhMaleVoice === zhFemaleVoice) ? 0.85 : 1.0;
+        }
+      } else {
+        teacherCard.classList.add('active');
+        sirCard.classList.remove('active');
+        speakerTag.textContent = `${speakerName} 發言`;
+        speakerTag.style.color = "#34d399";
+        if (currentLang === 'yue') {
+          chosenVoice = hkFemaleVoice;
+          pitchVal = (hkMaleVoice === hkFemaleVoice) ? 1.25 : 1.0;
+        } else {
+          chosenVoice = zhFemaleVoice;
+          pitchVal = (zhMaleVoice === zhFemaleVoice) ? 1.20 : 1.0;
+        }
+      }
+
+      document.querySelectorAll('.step-dot').forEach((dot, idx) => {
+        dot.classList.toggle('active', idx === currentScene);
+      });
+      document.getElementById('prevBtn').disabled = (currentScene === 0 && currentLineIndex === 0);
+
+      const autoBadge = document.getElementById('autoProgressionBadge');
+      if (currentScene === 2) {
+        autoBadge.style.display = 'flex';
+        resetAutoProgression();
+      } else {
+        autoBadge.style.display = 'none';
+      }
+
+      // ================= 播放分流：語音 vs 純文字 =================
+      let speechWatchdog = null;
+      const activeCard = (curLine.role === 'sir') ? sirCard : teacherCard;
+
+      if (synth && !isMuted) {
+        // 🛡️ 關鍵修復 3: 語音防死機定時器（Watchdog）
+        // 如果語音被 Teams/瀏覽器靜默攔截且不報錯，1.5 秒後自動強制降級為「純文字模式」
+        speechWatchdog = setTimeout(() => {
+          console.warn("Speech Synthesis watchdog timed out. Silently falling back to text mode.");
+          isMuted = true;
+          updateLangBtnUI();
+          activeCard.classList.remove('talking');
+          stateTag.textContent = "【⚠️ 系統不支援語音，已自動切換至純文字】";
+          stateTag.style.color = "#ef4444";
+          onSpeechFinished(thisSpeechId);
+        }, 1500);
+
+        try {
+          const spokenText = cleanForTTS(lineText, currentLang);
+          const utter = new SpeechSynthesisUtterance(spokenText);
+          window.activeUtterance = utter;
+          utter.lang = (currentLang === 'yue') ? 'zh-HK' : 'zh-CN';
+          if (chosenVoice) utter.voice = chosenVoice;
+          utter.pitch = pitchVal;
+          utter.rate = (curLine.role === 'sir') ? 1.02 : 0.97;
+
+          utter.onstart = () => {
+            if (thisSpeechId !== currentSpeechId) return;
+            if (speechWatchdog) clearTimeout(speechWatchdog); // 成功開口說話，清除定時器
+            activeCard.classList.add('talking');
+            stateTag.textContent = (currentLang === 'yue') ? "【🗣️ 正喺度講嘢...】" : "【🗣️ 正在講話...】";
+            stateTag.style.color = "#38bdf8";
+            startKeepAlive();
+          };
+
+          utter.onend = () => {
+            if (thisSpeechId !== currentSpeechId) return;
+            if (speechWatchdog) clearTimeout(speechWatchdog);
+            activeCard.classList.remove('talking');
+            stopKeepAlive();
+            onSpeechFinished(thisSpeechId);
+          };
+
+          utter.onerror = (e) => {
+            if (speechWatchdog) clearTimeout(speechWatchdog);
+            if (e.error === 'canceled' || e.error === 'interrupted') return;
+            if (thisSpeechId !== currentSpeechId) return;
+            activeCard.classList.remove('talking');
+            stopKeepAlive();
+            onSpeechFinished(thisSpeechId);
+          };
+
+          synth.speak(utter);
+        } catch (speechErr) {
+          if (speechWatchdog) clearTimeout(speechWatchdog);
+          isMuted = true;
+          updateLangBtnUI();
+          activeCard.classList.remove('talking');
+          stateTag.textContent = "【⚠️ 系統不支援語音，已自動切換至純文字】";
+          stateTag.style.color = "#ef4444";
+          onSpeechFinished(thisSpeechId);
+        }
+      } else {
+        // 📄 純文字靜音模式
+        if (speechWatchdog) clearTimeout(speechWatchdog);
+        activeCard.classList.remove('talking'); // 嘴巴不開合
+        stateTag.textContent = (currentLang === 'yue') ? "【📄 純文字模式・請閱讀對白】" : "【📄 純文字模式・請閱讀對白】";
+        stateTag.style.color = "#94a3b8";
+
+        // 給予 600 毫秒緩衝後，自動激活下一步按鈕
+        setTimeout(() => {
+          if (thisSpeechId !== currentSpeechId) return;
+          onSpeechFinished(thisSpeechId);
+        }, 600);
+      }
+    }
+
+    function onSpeechFinished(speechId) {
+      if (speechId !== currentSpeechId) return;
+      const stateTag = document.getElementById('speechStateTag');
+      const nextBtn = document.getElementById('nextLineBtn');
+
+      if (isLastLine()) {
+        stateTag.textContent = "【🎉 全課講解完畢】";
+        stateTag.style.color = "#34d399";
+        return;
+      }
+
+      if (isAutoMode) {
+        stateTag.textContent = (currentLang === 'yue') ? "【✅ 讀完，1.5 秒後下一句...】" : "【✅ 讀完，1.5 秒後下一句...】";
+        stateTag.style.color = "#34d399";
+        startAutoCountdown(speechId);
+      } else {
+        stateTag.textContent = (currentLang === 'yue') ? "【✅ 請點擊下一句繼續】" : "【✅ 請點擊下一句繼續】";
+        stateTag.style.color = "#34d399";
+        nextBtn.classList.add('highlight-next');
+      }
+    }
+
+    function startAutoCountdown(speechId) {
+      clearCountdown();
+      const bar = document.getElementById('countdownBar');
+      let start = Date.now();
+      const duration = 1500;
+      countdownTimer = setInterval(() => {
+        if (speechId !== currentSpeechId) {
+          clearCountdown();
+          return;
+        }
+        let elapsed = Date.now() - start;
+        let pct = Math.min(100, (elapsed / duration) * 100);
+        bar.style.width = pct + "%";
+        if (elapsed >= duration) {
+          clearCountdown();
+          advanceNextManually();
+        }
+      }, 50);
+    }
+
+    function clearCountdown() {
+      if (countdownTimer) clearInterval(countdownTimer);
+      countdownTimer = null;
+      const bar = document.getElementById('countdownBar');
+      if (bar) bar.style.width = "0%";
+    }
+
+    function isLastLine() {
+      return (currentScene === scenesData.length - 1 && currentLineIndex === scenesData[currentScene].lines.length - 1);
+    }
+
+    // 350ms 節流閥：防止連續快速點擊跳頁
+    function advanceNextManually() {
+      if (isTransitioning) return;
+      isTransitioning = true;
+      setTimeout(() => { isTransitioning = false; }, 350);
+
+      clearCountdown();
+      const sc = scenesData[currentScene];
+      if (currentLineIndex < sc.lines.length - 1) {
+        currentLineIndex++;
+        playCurrentLine();
+      } else {
+        if (currentScene < scenesData.length - 1) {
+          currentScene++;
+          currentLineIndex = 0;
+          playCurrentLine();
+        }
+      }
+    }
+
+    function prevLine() {
+      if (isTransitioning) return;
+      isTransitioning = true;
+      setTimeout(() => { isTransitioning = false; }, 350);
+
+      clearCountdown();
+      if (currentLineIndex > 0) {
+        currentLineIndex--;
+        playCurrentLine();
+      } else if (currentScene > 0) {
+        currentScene--;
+        currentLineIndex = scenesData[currentScene].lines.length - 1;
+        playCurrentLine();
+      }
+    }
+
+    // 跳頁事件
+    function jumpTo(idx) {
+      clearCountdown();
+      currentScene = idx;
+      currentLineIndex = 0;
+      playCurrentLine();
+    }
+
+    function togglePlayMode() {
+      clearCountdown();
+      isAutoMode = !isAutoMode;
+      const btn = document.getElementById('modeBtn');
+      if (isAutoMode) {
+        btn.textContent = "⚙️ 模式：自動換頁（讀完等 1.5 秒）";
+        btn.style.borderColor = "#10b981";
+        btn.style.color = "#34d399";
+      } else {
+        btn.textContent = "⚙️ 模式：手動換頁（讀完等您按）";
+        btn.style.borderColor = "#6366f1";
+        btn.style.color = "#fff";
+      }
+      playCurrentLine();
+    }
+
+    function toggleVoice() {
+      // 點擊播放語音時，若當前處於純文字模式則自動改為播放聲音
+      if (isMuted) {
+        isMuted = false;
+        updateLangBtnUI();
+      }
+      playCurrentLine();
+    }
+
+    function resetAnim() {
+      jumpTo(0);
+    }
+
+    // ================= 第 3 幕全自動極限演算演化 =================
+    function resetAutoProgression() {
+      autoStageIndex = 0;
+      autoPhase = 'CIRCLE';
+      phaseTimer = Date.now();
+      autoProgress = 0.0;
+      updateAutoBadgeUI();
+    }
+
+    function updateAutoBadgeUI() {
+      const st = autoStages[autoStageIndex];
+      const title = (currentLang === 'yue') ? st.title_yue : st.title_zh;
+      const sub = (currentLang === 'yue') ? st.sub_yue : st.sub_zh;
+      document.getElementById('progressionStepTitle').textContent = `${title} 演化中`;
+      document.getElementById('progressionSubTag').textContent = sub;
+    }
+
+    function updateAutoProgressionLoop() {
+      if (currentScene !== 2) return;
+      const now = Date.now();
+      const elapsed = now - phaseTimer;
+      autoSectorsN = autoStages[autoStageIndex].N;
+
+      if (autoPhase === 'CIRCLE') {
+        autoProgress = 0.0;
+        if (elapsed >= DURATION_CIRCLE) {
+          autoPhase = 'UNFOLDING';
+          phaseTimer = now;
+        }
+      } 
+      else if (autoPhase === 'UNFOLDING') {
+        autoProgress = Math.min(1.0, elapsed / DURATION_UNFOLD);
+        if (elapsed >= DURATION_UNFOLD) {
+          autoProgress = 1.0;
+          autoPhase = 'HOLD_RECT';
+          phaseTimer = now;
+        }
+      } 
+      else if (autoPhase === 'HOLD_RECT') {
+        autoProgress = 1.0;
+        if (elapsed >= DURATION_HOLD) {
+          autoStageIndex = (autoStageIndex + 1) % autoStages.length;
+          autoPhase = 'CIRCLE';
+          phaseTimer = now;
+          updateAutoBadgeUI();
+        }
+      }
+    }
+
+    // ================= Canvas 繪製邏輯 =================
+    function draw() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      // 繪製背景科技感網格
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.04)";
+      ctx.lineWidth = 1;
+      for (let x = 0; x < canvas.width; x += 40) {
+        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, canvas.height); ctx.stroke();
+      }
+      for (let y = 0; y < canvas.height; y += 40) {
+        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(canvas.width, y); ctx.stroke();
+      }
+
+      const cx = canvas.width / 2;
+      const cy = 265;
+      const R = 110;
+
+      if (currentScene === 0) {
+        // 第一幕：精緻紅色圓形與半徑標示
+        ctx.save();
+        ctx.fillStyle = "rgba(239, 68, 68, 0.25)";
+        ctx.strokeStyle = "#ef4444";
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.arc(cx, cy, R, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.strokeStyle = "#fbbf24";
+        ctx.lineWidth = 3;
+        ctx.setLineDash([6, 6]);
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.lineTo(cx + R, cy);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        ctx.fillStyle = "#fbbf24";
+        ctx.beginPath();
+        ctx.arc(cx, cy, 6, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.font = "bold 20px sans-serif";
+        ctx.fillStyle = "#fbbf24";
+        ctx.fillText("半徑", cx + R / 2 - 20, cy - 12);
+
+        ctx.font = "bold 44px sans-serif";
+        ctx.fillStyle = "#ffffff";
+        ctx.textAlign = "center";
+        ctx.fillText("面積 ＝ ？", cx, cy + 65);
+        ctx.restore();
+      } 
+      else if (currentScene === 1) {
+        // 第二幕：8等份慢動作旋轉交錯咬合
+        drawSlowMotionUnfolding(cx, cy, R, 8, 1.0);
+        drawDimensions(cx, cy, R);
+      } 
+      else if (currentScene === 2) {
+        // 第三幕：自動演化遞進 (8 -> 16 -> 32)
+        updateAutoProgressionLoop();
+        drawSlowMotionUnfolding(cx, cy, R, autoSectorsN, autoProgress);
+        if (autoPhase === 'HOLD_RECT') {
+          const holdElapsed = Date.now() - phaseTimer;
+          drawObservationTimer(cx, cy + R + 42, holdElapsed / DURATION_HOLD);
+        }
+        if (autoSectorsN === 64 && autoProgress >= 0.95) {
+          ctx.save();
+          ctx.strokeStyle = "#38bdf8";
+          ctx.lineWidth = 2;
+          const totalW = Math.PI * R;
+          const leftX = cx - totalW / 2;
+          const rightX = cx + totalW / 2;
+          const botY = cy + R / 2;
+          ctx.strokeRect(leftX, botY - 14, 14, 14);
+          ctx.strokeRect(rightX - 14, botY - 14, 14, 14);
+          ctx.restore();
+        }
+      } 
+      else if (currentScene === 3) {
+        // 第四幕：祖沖之極限挑戰極細分割
+        drawSlowMotionUnfolding(cx, cy - 15, R, 64, 1.0);
+        drawDimensions(cx, cy - 15, R);
+      } 
+      else if (currentScene === 4) {
+        // 第五幕：公式卡牌亮相與慶祝煙花
+        drawSlowMotionUnfolding(cx, cy - 45, R, 64, 1.0);
+        drawDimensions(cx, cy - 45, R);
+        drawFormulaCard(cx, cy + 140);
+        drawCelebration();
+      }
+
+      requestAnimationFrame(draw);
+    }
+
+    function drawObservationTimer(cx, y, ratio) {
+      ctx.save();
+      const barW = 280;
+      const barH = 6;
+      ctx.fillStyle = "rgba(255, 255, 255, 0.1)";
+      ctx.roundRect(cx - barW / 2, y, barW, barH, 3);
+      ctx.fill();
+      ctx.fillStyle = "#38bdf8";
+      ctx.roundRect(cx - barW / 2, y, barW * (1 - ratio), barH, 3);
+      ctx.fill();
+
+      ctx.font = "12px sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillStyle = "#94a3b8";
+      ctx.fillText("👀 專心觀察波浪邊緣撫平中...", cx, y - 8);
+      ctx.restore();
+    }
+
+    function drawSlowMotionUnfolding(cx, cy, R, N, progress) {
+      const theta = (2 * Math.PI) / N;
+      const totalW = Math.PI * R;
+      const dx = totalW / N;
+      const startX = cx - totalW / 2;
+
+      for (let i = 0; i < N; i++) {
+        const isUp = (i % 2 === 0);
+        const phi = i * theta + theta / 2;
+        const targetX = startX + (i + 0.5) * dx;
+        const targetY = isUp ? (cy + R / 2) : (cy - R / 2);
+        const targetDir = isUp ? (-Math.PI / 2) : (Math.PI / 2);
+
+        let curX, curY, curDir;
+        if (progress <= 0.22) {
+          const p1 = progress / 0.22;
+          const ease1 = p1 * (2 - p1);
+          const explodeDist = 26 * ease1;
+          curX = cx + Math.cos(phi) * explodeDist;
+          curY = cy + Math.sin(phi) * explodeDist;
+          curDir = phi;
+        } 
+        else if (progress <= 0.85) {
+          const p2 = (progress - 0.22) / 0.63;
+          const ease2 = p2 * p2 * (3 - 2 * p2);
+          const startExplodeX = cx + Math.cos(phi) * 26;
+          const startExplodeY = cy + Math.sin(phi) * 26;
+          curX = startExplodeX + (targetX - startExplodeX) * ease2;
+          curY = startExplodeY + (targetY - startExplodeY) * ease2;
+          let angleDiff = targetDir - phi;
+          while (angleDiff > Math.PI) angleDiff -= Math.PI * 2;
+          while (angleDiff < -Math.PI) angleDiff += Math.PI * 2;
+          curDir = phi + angleDiff * ease2;
+        } 
+        else {
+          curX = targetX;
+          curY = targetY;
+          curDir = targetDir;
+        }
+
+        const fillColor = isUp ? "#f43f5e" : "#38bdf8";
+        drawSingleSector(ctx, curX, curY, R, curDir, theta, fillColor);
+      }
+    }
+
+    function drawSingleSector(ctx, apexX, apexY, R, dirAngle, theta, fillColor) {
+      const half = theta / 2;
+      const startAngle = dirAngle - half;
+      const endAngle = dirAngle + half;
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(apexX, apexY);
+      ctx.arc(apexX, apexY, R, startAngle, endAngle);
+      ctx.closePath();
+      ctx.fillStyle = fillColor;
+      ctx.fill();
+      ctx.strokeStyle = "#0f172a";
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // 繪製維度標註
+    function drawDimensions(cx, cy, R) {
+      const totalW = Math.PI * R;
+      const leftX = cx - totalW / 2;
+      const rightX = cx + totalW / 2;
+      const topY = cy - R / 2;
+      const botY = cy + R / 2;
+
+      ctx.save();
+      ctx.lineWidth = 3;
+      ctx.font = "bold 18px sans-serif";
+
+      // 寬 (半徑)
+      ctx.strokeStyle = "#f43f5e";
+      ctx.fillStyle = "#f43f5e";
+      ctx.beginPath();
+      ctx.moveTo(rightX + 25, topY);
+      ctx.lineTo(rightX + 25, botY);
+      ctx.stroke();
+      const widthLabel = (currentLang === 'yue') ? "闊 ＝ 半徑" : "寬 ＝ 半徑";
+      ctx.fillText(widthLabel, rightX + 38, cy + 6);
+
+      // 長 (半個圓周)
+      ctx.strokeStyle = "#38bdf8";
+      ctx.fillStyle = "#38bdf8";
+      ctx.beginPath();
+      ctx.moveTo(leftX, topY - 20);
+      ctx.lineTo(rightX, topY - 20);
+      ctx.stroke();
+      ctx.textAlign = "center";
+      ctx.fillText("長 ＝ 半個圓周 ＝ 半徑 × 圓周率 (π)", cx, topY - 32);
+      ctx.restore();
+    }
+
+    // 繪製公式卡片
+    function drawFormulaCard(cx, cy) {
+      ctx.save();
+      ctx.fillStyle = "rgba(15, 23, 42, 0.95)";
+      ctx.strokeStyle = "#fbbf24";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(cx - 320, cy - 48, 640, 96, 16);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.textAlign = "center";
+      ctx.font = "bold 19px sans-serif";
+      ctx.fillStyle = "#94a3b8";
+      const recFormula = (currentLang === 'yue') ? "長方形面積 ＝ 長 × 闊" : "長方形面積 ＝ 長 × 寬";
+      ctx.fillText(recFormula, cx, cy - 14);
+
+      ctx.font = "bold 24px sans-serif";
+      ctx.fillStyle = "#fbbf24";
+      ctx.fillText("圓形面積 ＝ (半徑 × 圓周率 (π)) × 半徑 ＝ 半徑 × 半徑 × 圓周率 (π)", cx, cy + 26);
+      ctx.restore();
+    }
+
+    // 煙花動畫
+    function drawCelebration() {
+      ctx.save();
+      particles.forEach(p => {
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fill();
+        p.y += p.vy;
+        p.x += p.vx;
+        if (p.y > canvas.height) p.y = -10;
+        if (p.x < 0) p.x = canvas.width;
+        if (p.x > canvas.width) p.x = 0;
+      });
+      ctx.restore();
+    }
+
+    // 啟動 Canvas 渲染循環
+    draw();
+  </script>
+</body>
+</html>
